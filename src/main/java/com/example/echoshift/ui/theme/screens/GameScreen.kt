@@ -23,6 +23,13 @@ fun GameScreen(
 ) {
     val state by viewModel.state.collectAsState()
 
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(16L)
+            viewModel.onEvent(GameEvent.Tick)
+        }
+    }
+
     // store measured width in pixels so pointer handling can compute cell size safely
     val canvasWidthPx = remember { mutableStateOf(0) }
 
@@ -60,6 +67,19 @@ fun GameScreen(
             if (!cellSize.isFinite() || cellSize <= 0f) return@Canvas
 
             drawGrid(gridSize, cellSize)
+
+            state.echoes.forEach { echo ->
+                val elapsed = state.currentTime - echo.startTime
+                val frameIndex = (elapsed / 16L).toInt()
+
+                if (frameIndex in echo.frames.indices) {
+                    drawEcho(
+                        position = echo.frames[frameIndex].position,
+                        cellSize = cellSize
+                    )
+                }
+            }
+
             drawPlayer(state.playerPosition, cellSize)
         }
     }
@@ -85,6 +105,21 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGrid(
         )
     }
 }
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawEcho(
+    position: IntOffset,
+    cellSize: Float
+) {
+    drawRect(
+        color = Color(0xFF00FFD5).copy(alpha = 0.5f),
+        topLeft = Offset(
+            x = position.x * cellSize,
+            y = position.y * cellSize
+        ),
+        size = androidx.compose.ui.geometry.Size(cellSize, cellSize)
+    )
+}
+
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPlayer(
     position: IntOffset,

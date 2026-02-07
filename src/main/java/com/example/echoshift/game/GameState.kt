@@ -7,7 +7,8 @@ data class GameState(
     val playerPosition: IntOffset,
     val echoes: List<Echo>,
     val isLevelCompleted: Boolean,
-    val currentTime: Long
+    val currentTime: Long,
+    val recording: List<RecordedFrame>
 ) {
     companion object {
         fun initial(): GameState {
@@ -16,7 +17,8 @@ data class GameState(
                 playerPosition = IntOffset(0, 0),
                 echoes = emptyList(),
                 isLevelCompleted = false,
-                currentTime = 0L
+                currentTime = 0L,
+                recording = emptyList()
             )
         }
     }
